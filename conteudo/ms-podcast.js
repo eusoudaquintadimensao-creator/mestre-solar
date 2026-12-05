@@ -1,6 +1,7 @@
 /* Podcast Sol Nascente: player com Baixar e Compartilhar (Web Share API com arquivo/link; senão WhatsApp e copiar link). */
 (function () {
-  var EP = [{ n: 6, titulo: "Queimaram a mulher. O livro sobreviveu.", sub: "Marguerite Porete: o livro, a fogueira de 1310 e o nome que voltou em 1946 (estúdio na praia)", arq: "conteudo/podcast/ep06.mp4", poster: "conteudo/podcast/ep06.jpg", nome: "Sol-Nascente-ep06-Queimaram-a-mulher-o-livro-sobreviveu.mp4", vertical: true },
+  var EP = [{ n: 7, titulo: "GTA 6 lançou. E o jogo de Miami que você joga agora?", sub: "Entrevista com a Solara: o Miami Beach Drive, Solara Bay, um mundo aberto sem violência, de graça e em evolução", arq: "conteudo/podcast/ep07.mp4", poster: "conteudo/podcast/ep07.jpg", nome: "Sol-Nascente-ep07-Entrevista-com-a-Solara-o-jogo-de-Miami.mp4", vertical: true, semLicao: true, com: "Aurora, Caio e a convidada Solara" },
+    { n: 6, titulo: "Queimaram a mulher. O livro sobreviveu.", sub: "Marguerite Porete: o livro, a fogueira de 1310 e o nome que voltou em 1946 (estúdio na praia)", arq: "conteudo/podcast/ep06.mp4", poster: "conteudo/podcast/ep06.jpg", nome: "Sol-Nascente-ep06-Queimaram-a-mulher-o-livro-sobreviveu.mp4", vertical: true },
     { n: 1, titulo: "O mapa do despertar", sub: "Despertar da Matrix: o mapa", arq: "conteudo/podcast/ep01.mp4", poster: "conteudo/podcast/ep01.jpg", nome: "Sol-Nascente-ep01-O-mapa-do-despertar.mp4" },
     { n: 3, titulo: "Você não é a voz na sua cabeça", sub: "Eu observador e descentramento", arq: "conteudo/podcast/ep03.mp4", poster: "conteudo/podcast/ep03.jpg", nome: "Sol-Nascente-ep03-Voce-nao-e-a-voz-na-sua-cabeca.mp4", vertical: true },
     { n: 5, titulo: "A mente que a Matrix não programa", sub: "Mente soberana: perceber a isca, conferir a fonte e o filtro das 3 perguntas", arq: "conteudo/podcast/ep05.mp4", poster: "conteudo/podcast/ep05.jpg", nome: "Sol-Nascente-ep05-A-mente-que-a-Matrix-nao-programa.mp4", vertical: true },
@@ -37,7 +38,7 @@
         '<div class="pod-alt" hidden><a class="pod-b" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="pod-b">🔗 Copiar link</button></div><p class="pod-msg" role="status"></p>';
       var v = d.querySelector("video"); v.src = ep.arq; v.poster = ep.poster;
       d.querySelector("h3").textContent = "Episódio " + ep.n + ": " + ep.titulo;
-      d.querySelector(".pod-sub").textContent = "Lição: " + ep.sub + " • com Aurora e Caio";
+      d.querySelector(".pod-sub").textContent = (ep.semLicao ? "" : "Lição: ") + ep.sub + " • com " + (ep.com || "Aurora e Caio");
       var a = d.querySelector(".pod-bt a"); a.href = ep.arq; a.setAttribute("download", ep.nome);
       d.querySelector(".pod-bt button").addEventListener("click", function () { compartilhar(ep); });
       ep._alt = d.querySelector(".pod-alt"); ep._msg = d.querySelector(".pod-msg"); if (ep.vertical) v.className = "pod-vert";
