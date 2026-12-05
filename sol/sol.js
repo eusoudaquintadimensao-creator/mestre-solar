@@ -215,7 +215,7 @@ var saudou=false;
 hud.onclick=function(){analisador();if(falando){para();return}if(!KB)return;
   if(saudou&&ATUAL){fala1(ATUAL.txt,ATUAL.h,ATUAL.e,ATUAL.c,ATUAL.voz);return}saudou=true;
   var hr=new Date().getHours(),k=hr<12?0:hr<18?1:2,n=nomePessoa(),s=T().sauda[k];
-  var txt=n?s+', '+n+'. '+T().saudaR:s+'. '+T().saudaR;
+  var txt=n?s+', '+n+'. '+T().saudaR:s+'. '+T().saudaR;try{if(W.MSVisitante&&MSVisitante.saudacaoSol)txt=MSVisitante.saudacaoSol(n,s,L)}catch(e){}
   var b=bussola();cartao.hidden=true;mostraChips(null);ATUAL={txt:txt,h:null};fala1(txt,null,null,null,n?'aparelho':null);if(b)addConversa('sol','✦ '+T().bus+': '+b.t)};
 /* ---------- formulário e microfone ---------- */
 $('#form').onsubmit=function(ev){ev.preventDefault();analisador();var i=$('#q');var v=i.value;i.value='';pergunta(v);if(innerWidth<760)i.blur()};

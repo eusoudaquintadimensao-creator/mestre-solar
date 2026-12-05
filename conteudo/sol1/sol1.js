@@ -101,21 +101,37 @@
       if (RX.esquece.test(qn)) { esquece(); return diz(tx("Pronto. Apaguei o seu nome, o tom e os temas que eu lembrava. Nada disso saiu do seu aparelho.", "Done. I erased your name, tone and the topics I remembered. None of it ever left your device.", "Listo. Borré tu nombre, el tono y los temas que recordaba. Nada salió de tu dispositivo.")); }
       var mt = qn.match(RX.tom); if (mt && /tom|seja|fale|be |se /.test(qn) && qn.split(" ").length <= 7) { var p = perfil(); p.tom = /diret|objetiv|direct/.test(mt[1]) ? "direto" : /acolhed|carinh|warm|calid/.test(mt[1]) ? "acolhedor" : "normal"; salvaPerfil(p); return false; /* o Sol antigo também guarda e responde */ }
       if (RX.painel.test(qn)) { abrePainel(/volume/.test(qn) ? "som" : ""); return true; }
+      var ca = ctxApp();
+      if (ca) {
+        if (FU.mais.test(qn)) { eco(q); return maisApp(ca); }
+        if (FU.naoentendi.test(qn)) { eco(q); return simplesApp(ca); }
+        if (FU.exemplo.test(qn)) { eco(q); return exemploApp(ca); }
+      } else {
+        var lc = iaLigada() ? "" : licaoCtx();
+        if (lc && FU.mais.test(qn)) return legado("fale mais", q);
+        if (lc && FU.exemplo.test(qn)) return legado("fale mais", q);
+        if (lc && FU.naoentendi.test(qn)) { eco(q); return diz(tx("Sem problema. Posso resumir «" + lc + "» em poucas palavras, aprofundar com mais camadas, ou abrir outro tema.", "No problem. I can summarise «" + lc + "» in a few words, go deeper with more layers, or open another theme.", "Sin problema. Puedo resumir «" + lc + "» en pocas palabras, profundizar con más capas, o abrir otro tema."), null, [[tx("Resumir", "Summarise", "Resumir"), function () { envia(tx("resumir", "summarise", "resumir")); }], [tx("Aprofundar", "Go deeper", "Profundizar"), function () { envia(tx("fale mais", "go deeper", "profundiza")); }], [tx("Outro tema", "Another theme", "Otro tema"), function () { envia(tx("temas", "themes", "temas")); }]]); }
+        if (!iaLigada() && (FU.naoentendi.test(qn) || FU.exemplo.test(qn))) { eco(q); return esclarece(); }
+      }
+      for (var ik in IN) if (IN.hasOwnProperty(ik) && IN[ik].test(qn)) { eco(q); return intencao(ik); }
+      if (!PASSA.test(qn) && !(iaLigada() && !ca) && ehSeguimento(qn, q)) { if (!KB || KBL !== lg()) { carrega().catch(function () {}); return false; } return seguimento(q, qn, ca); }
       if (PASSA.test(qn)) return false;
       if (!KB || KBL !== lg()) { carrega().catch(function () {}); return false; }
       var rs = busca(q), top = rs[0];
       if (!fraco(top, q)) {
         var e = docDe(top);
-        if (top.d.k === "a") { respondeApp(e, q, rs); return true; }
+        if (top.d.k === "a") { eco(q); respondeApp(e, q, rs); return true; }
+        /* se a pessoa ligou uma IA no aparelho (Chrome/IA Livre/Ollama), perguntas sobre lições vão para ela */
+        if ((PERG.test(qn) || /\?\s*$/.test(q)) && iaLigada()) return false;
         var id = W.MSX && MSX.id ? MSX.id(e.t) : null;
-        if (id && MS() && MS().abrirPorId) { anota(e.t, KB.grupos[e.g]); estado("pensando"); MS().abrirPorId(id); return true; }
+        if (id && MS() && MS().abrirPorId) { eco(q); anota(e.t, KB.grupos[e.g]); estado("pensando"); MS().abrirPorId(id); return true; }
         return false;
       }
       /* fraco: se não parece pergunta, ou se uma IA no aparelho foi ligada pelo usuário, deixa o caminho antigo */
       if (!PERG.test(qn)) return false;
       try { if (W.IASOL && IASOL.camada && IASOL.camada() !== "c") return false; } catch (e2) {}
       try { var h = MS() && MS().buscar && MS().buscar(q, 1); if (h && h[0] && h[0].score >= 50) return false; } catch (e3) {}
-      recusa(q, rs); return true;
+      eco(q); recusa(q, rs); return true;
     } catch (err) { return false; }
   }
   function resumoPerfil() {
@@ -140,17 +156,139 @@
     var botoes = [];
     if (e.tab) botoes.push([tx("Abrir " + e.app, "Open " + e.app, "Abrir " + e.app), function () { abreAba(e.tab); }]);
     var links = e.u && /^https:\/\//.test(e.u) ? [{ url: e.u, texto: "↗ " + tx("Abrir em nova aba", "Open in a new tab", "Abrir en nueva pestaña") }] : [];
+    if (!e.c) botoes.push(["➕ " + tx("Mais", "More", "Más"), function () { envia(tx("mais", "more", "más")); }]);
     var rel = []; rs.slice(1, 8).forEach(function (r) { var d = docDe(r); var t = d.t.replace(/ · \d+$/, ""); if (r.s > rs[0].s * 0.5 && rel.indexOf(t) < 0 && t !== e.t.replace(/ · \d+$/, "") && rel.length < 3) rel.push(t); });
     rel.forEach(function (t) { botoes.push([t, function () { envia(t); }]); });
+    var fsAll = frasesDe(e.r), usadas = [];
+    if (e.c) fsAll.forEach(function (_, i) { usadas.push(i); });
+    else { var nq = toks(q).map(st); fsAll.forEach(function (f, i) { var ft = toks(f).map(st), n0 = 0; nq.forEach(function (t) { if (ft.indexOf(t) >= 0) n0++; }); if (texto.indexOf(f) >= 0) usadas.push(i); }); }
     diz(personaliza(texto), links, botoes, e.app);
+    CTX = { d: e, fs: fsAll, usadas: usadas, rs: rs, n: chatN(), ts: Date.now() };
   }
   function recusa(q, rs) {
     var perto = []; rs.slice(0, 6).forEach(function (r) { var t = docDe(r).t.replace(/ · \d+$/, ""); if (perto.indexOf(t) < 0 && perto.length < 3) perto.push(t); });
-    var t = tx("Isso não está no conteúdo do Conhecimento Solar nem dos apps que estão dentro dele, então não vou inventar.", "That is not in the content of Conhecimento Solar or of the apps inside it, so I will not make it up.", "Eso no está en el contenido de Conhecimento Solar ni de las apps que tiene dentro, así que no voy a inventarlo.");
+    var t = V("recusa", [
+      ["Isso não está no conteúdo do Conhecimento Solar nem nos apps que ele guarda, então não vou inventar.", "That is not in the content of Conhecimento Solar or in the apps it holds, so I will not make it up.", "Eso no está en el contenido de Conhecimento Solar ni en las apps que guarda, así que no voy a inventarlo."],
+      ["Aí eu não tenho base nenhuma. Prefiro admitir do que inventar uma resposta.", "I have no basis for that. I would rather admit it than invent an answer.", "Ahí no tengo ninguna base. Prefiero admitirlo antes que inventar una respuesta."],
+      ["Esse assunto está fora do que o Portal estuda, e eu só falo do que tem fonte.", "That subject is outside what the Portal studies, and I only speak of what has a source.", "Ese tema está fuera de lo que estudia el Portal, y solo hablo de lo que tiene fuente."],
+      ["Não achei isso nas lições nem nos apps. Melhor dizer que não sei do que chutar.", "I did not find that in the lessons or the apps. Better to say I do not know than to guess.", "No encontré eso en las lecciones ni en las apps. Mejor decir que no sé que adivinar."],
+      ["Sobre isso não tenho nada confiável aqui dentro.", "I have nothing reliable on that in here.", "Sobre eso no tengo nada confiable aquí dentro."]]);
     if (perto.length) t += " " + tx("O mais próximo que eu tenho:", "The closest I have:", "Lo más cercano que tengo:") + " " + perto.join("; ") + ".";
     var bt = perto.map(function (x) { return [x, function () { envia(x); }]; });
     bt.push(["🌐 " + tx("Buscar na Wikipédia (internet)", "Search Wikipedia (internet)", "Buscar en Wikipedia (internet)"), function () { pular = 1; envia(q); }]);
     diz(t, null, bt, null, true);
+    CTX = null;
+  }
+  /* ---------------- contexto, intenções do app e variação (MSVISITANTE / t185) ---------------- */
+  var CTX = null, RODIZIO = {};
+  function chatN() { var c = D.getElementById("conversa"); return c ? c.children.length : -1; }
+  function ctxApp() { return CTX && CTX.d && Date.now() - CTX.ts < 15 * 60000 && chatN() === CTX.n ? CTX : null; }
+  function V(chave, lista) { /* escolhe uma variante sem repetir a anterior; lista = [[pt,en,es],...] */
+    var u = RODIZIO[chave], i = 0; if (lista.length > 1) { do { i = Math.floor(Math.random() * lista.length); } while (i === u); } RODIZIO[chave] = i;
+    var x = lista[i]; return tx(x[0], x[1], x[2]);
+  }
+  function guiaNome() { try { if (W.MSVisitante) return W.MSVisitante.guia(); } catch (e) {} return "Águia Primordial"; }
+  function eco(q) { try { if (MS() && MS().eco) MS().eco(q); } catch (e) {} }
+  function ultimoTema() { try { var c = JSON.parse((LS && LS.getItem("ms-sol-v1")) || "null"); return c && typeof c.ultimoTema === "string" ? c.ultimoTema.slice(0, 90) : ""; } catch (e) { return ""; } }
+  var IN = {
+    quem: /^(?:quem e (?:voce|vc|tu)|quem es (?:voce|tu)|qual (?:e )?(?:o )?seu nome|como (?:voce )?se chama|voce e (?:um |uma )?(?:ia|robo|bot|inteligencia artificial|pessoa|humano|humana|real)|who are you|what are you|what is your name|are you (?:an? )?(?:ai|bot|robot|human|real)|quien eres|que eres|como te llamas|eres (?:una? )?(?:ia|robot|bot|humano|humana))$/,
+    faz: /^(?:o que (?:voce|vc) (?:faz|sabe|pode fazer)|o que (?:eu )?posso fazer(?: aqui)?|como (?:voce )?(?:pode|podes) (?:me )?ajudar|o que (?:tem|ha) (?:aqui|no app|no portal)|para que serve(?: o app| isso| aqui| o portal)?|pra que serve(?: o app| isso| aqui)?|como (?:eu )?(?:uso|usar|funciona)(?: o app| o portal| isso| aqui)?|como funciona o (?:app|portal|conhecimento solar)|what can you do|what can i do(?: here)?|how (?:do i use|does (?:this|it|the app) work)|what is this(?: app)?|que puedes hacer|que puedo hacer(?: aqui)?|para que sirve(?: esto| la app)?|como funciona (?:la app|esto)|como se usa)$/,
+    comecar: /^(?:por onde (?:eu )?(?:comeco|comecar|devo comecar)|onde (?:eu )?(?:comeco|comecar|devo comecar)|me (?:recomende|recomenda|sugira|sugere|indique)(?: algo| um tema| uma licao| alguma coisa)?|(?:o que|qual) (?:voce )?(?:recomenda|sugere|indica)|(?:uma )?sugestao|(?:o que|qual licao) (?:eu )?(?:devo|posso) (?:ler|ouvir|estudar|ver)(?: primeiro)?|where (?:do i|should i) start|what should i (?:read|listen to|study)|recommend (?:me )?something|suggest (?:me )?something|any suggestions?|por donde (?:empiezo|comienzo)|recomiendame algo|sugiereme algo|que me recomiendas)$/,
+    gratis: /^(?:(?:o app |isso |o portal )?e (?:de graca|gratis|gratuito)|(?:tem|existe) (?:algum )?(?:custo|cobranca|preco)|quanto custa|precisa pagar|e pago|is (?:it|this|the app) (?:free|paid)|how much (?:does it cost|is it)|does it cost anything|es (?:gratis|gratuito|de pago)|cuanto cuesta|hay que pagar)$/,
+    dados: /^(?:(?:voces |o app )?(?:guarda|guardam|coleta|coletam) (?:meus )?dados|meus dados (?:estao|ficam) (?:seguros|salvos)|e seguro|privacidade|do you (?:store|collect|keep) (?:my )?data|is it safe|privacy|guardas mis datos|es seguro|privacidad)$/
+  };
+  var FU = {
+    mais: /^(?:e )?(?:me )?(?:fale|fala|conte|conta|diga|explique|explica|detalhe|aprofunde|continue|continua|prossiga|siga)(?: (?:me|mais|melhor|isso|disso|sobre isso|de novo|de outro jeito|com outras palavras|um pouco mais|mais um pouco))*$|^(?:mais|e depois|e entao|e agora|quero saber mais|saber mais|mais detalhes|tell me more|more|go on|say more|explain(?: it)?(?: better| more| again)?|more details|cuentame mas|dime mas|sigue|explica(?:lo)? mejor|mas detalles)$/,
+    naoentendi: /^(?:nao entendi(?: nada)?|nao compreendi|nao ficou claro|como assim|pode repetir|repete|repita|i (?:do not|dont|did not|didnt) understand|what do you mean|no entendi|no comprendi|como asi|repite)$/,
+    exemplo: /^(?:(?:me )?(?:de|da) (?:um )?exemplo|(?:um )?exemplo|give (?:me )?an example|an example|example|dame un ejemplo|un ejemplo|ejemplo)$/
+  };
+  var PRON = /\b(?:ele|ela|eles|elas|isso|disso|dele|dela|deles|delas|nisso|nele|nela|esse|essa|him|her|it|this|that|they|them|its|eso|esto|ella|ellos|ello)\b/g;
+  var PERGW = /^(?:e |and |y |o que|como|por que|porque|quando|onde|qual|quem|what|how|why|when|where|who|which|que |cual|quien|donde|cuando|por que)/;
+  function ehSeguimento(qn, q) { return qn.split(" ").length <= 8 && qn.search(PRON) >= 0 && toks(q).length <= 3 && PERGW.test(qn); }
+  function amostra(n, excluir) { /* n lições de temas diferentes, ao acaso */
+    var out = [], gs = []; if (!KB) return out; for (var i = 0; i < KB.grupos.length; i++) gs.push(i);
+    gs.sort(function () { return Math.random() - 0.5; });
+    for (var j = 0; j < gs.length && out.length < n; j++) {
+      var c = KB.licoes.filter(function (e) { return e.g === gs[j] && e.t !== excluir; });
+      if (c.length) out.push(c[Math.floor(Math.random() * c.length)].t);
+    }
+    return out;
+  }
+  function chipsDe(lista) { return lista.map(function (t) { return [t, function () { envia(t); }]; }); }
+  function intencao(k) {
+    var g = guiaNome(), nL = KB ? KB.licoes.length : 0, nT = KB ? KB.grupos.length : 0, pf = perfil(), ult = pf.ultimo && pf.ultimo.t, bt = [], t;
+    var cnt = nL ? tx(" das " + nL + " lições do Portal (" + nT + " temas)", " of the " + nL + " lessons of the Portal (" + nT + " themes)", " de las " + nL + " lecciones del Portal (" + nT + " temas)") : tx(" das lições do Portal", " of the Portal lessons", " de las lecciones del Portal");
+    if (k === "quem") {
+      t = V("quem", [
+        ["Eu sou " + g + ", a voz do Conhecimento Solar. Não sou uma pessoa: sou um assistente que responde só com o que está nas lições e nos apps daqui, e que diz quando não sabe.", "I am " + g + ", the voice of Conhecimento Solar. I am not a person: I am an assistant that answers only from the lessons and apps in here, and says so when I do not know.", "Soy " + g + ", la voz de Conhecimento Solar. No soy una persona: soy un asistente que responde solo con lo que hay en las lecciones y apps de aquí, y dice cuando no sabe."],
+        ["Sou " + g + ". Respondo aqui do seu aparelho, com as lições do Portal e sempre com selo de verdade e fonte. Só vou à internet quando você pedir.", "I am " + g + ". I answer from your device, with the Portal lessons and always with a truth seal and a source. I only go online when you ask.", "Soy " + g + ". Respondo desde tu dispositivo, con las lecciones del Portal y siempre con sello de verdad y fuente. Solo voy a internet cuando lo pides."]]);
+      bt = [[tx("O que você faz?", "What can you do?", "¿Qué puedes hacer?"), function () { envia(tx("o que você faz?", "what can you do?", "¿qué puedes hacer?")); }]];
+    } else if (k === "faz") {
+      t = V("faz", [
+        ["Eu abro e conto qualquer uma" + cnt + ", explico os apps da família Solar, faço um quiz, guio uma respiração e lembro onde você parou. Experimente: «Quem foi Hermes Trismegisto?»", "I open and tell any one" + cnt + ", explain the Solar family apps, run a quiz, guide a breathing pause and remember where you stopped. Try: «Who was Hermes Trismegistus?»", "Abro y cuento cualquiera" + cnt + ", explico las apps de la familia Solar, hago un quiz, guío una respiración y recuerdo dónde te quedaste. Prueba: «¿Quién fue Hermes Trismegisto?»"],
+        ["Aqui você pode perguntar sobre história, fé, ciência e consciência" + cnt + ". Também explico os apps (Radar Águia Solar, Águia Primordial English, Homem Cinza, Solara GPS), conduzo um quiz e retomo de onde parou.", "Here you can ask about history, faith, science and consciousness" + cnt + ". I also explain the apps (Radar Águia Solar, Águia Primordial English, Homem Cinza, Solara GPS), run a quiz and resume where you stopped.", "Aquí puedes preguntar sobre historia, fe, ciencia y conciencia" + cnt + ". También explico las apps (Radar Águia Solar, Águia Primordial English, Homem Cinza, Solara GPS), conduzco un quiz y retomo donde te quedaste."]]);
+      bt = [[tx("📚 Ver temas", "📚 See themes", "📚 Ver temas"), function () { envia(tx("temas", "themes", "temas")); }], [tx("🎲 Surpreenda-me", "🎲 Surprise me", "🎲 Sorpréndeme"), function () { envia(tx("surpreenda-me", "surprise me", "sorpréndeme")); }], [tx("🧠 Quiz", "🧠 Quiz", "🧠 Quiz"), function () { envia("quiz"); }]];
+      if (ult) bt.push([tx("▶ Continuar de onde parei", "▶ Continue where I stopped", "▶ Continuar donde me quedé"), function () { envia(tx("continuar de onde parei", "continue where i stopped", "continuar donde lo deje")); }]);
+    } else if (k === "comecar") {
+      var am = amostra(3, ult), lista = (ult ? [ult] : []).concat(am).slice(0, 3);
+      t = ult ? V("com1", [["Você parou em «" + ult + "». Quer continuar daí ou abrir algo novo?", "You stopped at «" + ult + "». Continue from there or open something new?", "Te quedaste en «" + ult + "». ¿Seguimos desde ahí o abrimos algo nuevo?"], ["Dá para retomar «" + ult + "», ou provar um tema diferente. Escolha:", "You can resume «" + ult + "», or try a different theme. Choose:", "Puedes retomar «" + ult + "», o probar un tema distinto. Elige:"]])
+        : V("com2", [["Um bom começo: toque em uma destas lições. Se preferir, diga «surpreenda-me» e eu escolho por você.", "A good start: tap one of these lessons. Or say «surprise me» and I will pick for you.", "Un buen comienzo: toca una de estas lecciones. O di «sorpréndeme» y elijo por ti."], ["Sem pressa. Estas três abrem caminhos bem diferentes; escolha a que chamar mais a sua atenção:", "No rush. These three open very different paths; pick the one that calls you most:", "Sin prisa. Estas tres abren caminos muy distintos; elige la que más te llame:"]]);
+      bt = chipsDe(lista);
+    } else if (k === "gratis") {
+      t = V("gratis", [["O acesso ao Conhecimento Solar é gratuito e não pede cadastro. Quem quiser pode apoiar o projeto de forma voluntária, sem nenhuma obrigação.", "Access to Conhecimento Solar is free and needs no sign-up. Anyone who wishes can support the project voluntarily, with no obligation.", "El acceso a Conhecimento Solar es gratuito y no pide registro. Quien quiera puede apoyar el proyecto de forma voluntaria, sin ninguna obligación."], ["Pode usar à vontade: é gratuito e sem cadastro. Apoiar o projeto é opcional.", "Use it freely: it is free and needs no sign-up. Supporting the project is optional.", "Úsalo con libertad: es gratuito y sin registro. Apoyar el proyecto es opcional."]]);
+    } else {
+      t = V("dados", [["O seu nome, as conversas e o que você explora ficam só neste aparelho. O contador de acessos é anônimo, sem dados pessoais. Para apagar, diga «esquecer tudo sobre mim».", "Your name, conversations and what you explore stay on this device only. The visit counter is anonymous, with no personal data. To erase, say «forget everything about me».", "Tu nombre, las conversaciones y lo que exploras quedan solo en este dispositivo. El contador de visitas es anónimo, sin datos personales. Para borrar, di «olvida todo sobre mí»."]]);
+    }
+    CTX = null; return diz(t, null, bt);
+  }
+  function respDoc(ca, texto, botoes) {
+    var ok = diz(personaliza(texto), null, botoes, ca.d.app); ca.n = chatN(); ca.ts = Date.now(); return ok;
+  }
+  function proximas(ca, n) { var out = []; for (var i = 0; i < ca.fs.length && out.length < n; i++) if (ca.usadas.indexOf(i) < 0) out.push(i); return out; }
+  function maisApp(ca) {
+    var ix = proximas(ca, 3), bt = [];
+    if (!ix.length) {
+      var rel = []; (ca.rs || []).slice(1, 6).forEach(function (r) { var t = docDe(r).t.replace(/ · \d+$/, ""); if (rel.indexOf(t) < 0 && rel.length < 3) rel.push(t); });
+      bt = chipsDe(rel);
+      return respDoc(ca, tx("Esse trecho de " + ca.d.app + " termina por aqui. Se quiser ver o app inteiro, é só abri-lo" + (rel.length ? ", ou seguir por um destes pontos:" : "."), "That part of " + ca.d.app + " ends here. You can open the app itself" + (rel.length ? ", or follow one of these points:" : "."), "Ese tramo de " + ca.d.app + " termina aquí. Puedes abrir la app" + (rel.length ? ", o seguir por uno de estos puntos:" : ".")), bt);
+    }
+    ix.forEach(function (i) { ca.usadas.push(i); });
+    var pre = V("maisp", [["", "", ""], ["Continuando: ", "Continuing: ", "Sigo: "], ["Mais um pouco: ", "A little more: ", "Un poco más: "]]);
+    if (proximas(ca, 1).length) bt.push(["➕ " + tx("Mais", "More", "Más"), function () { envia(tx("mais", "more", "más")); }]);
+    return respDoc(ca, pre + ix.map(function (i) { return ca.fs[i]; }).join(" "), bt);
+  }
+  function simplesApp(ca) {
+    var f = ca.fs.slice().sort(function (a, b) { return a.length - b.length; }).filter(function (x) { return x.length > 25; })[0] || ca.fs[0] || "";
+    var bt = [["➕ " + tx("Mais detalhes", "More details", "Más detalles"), function () { envia(tx("mais", "more", "más")); }], [tx("Dar um exemplo", "Give an example", "Dar un ejemplo"), function () { envia(tx("exemplo", "example", "ejemplo")); }]];
+    return respDoc(ca, V("simples", [["Sem problema. Em uma frase, sobre " + ca.d.app + ": " + f, "No problem. In one sentence, about " + ca.d.app + ": " + f, "Sin problema. En una frase, sobre " + ca.d.app + ": " + f], ["Vamos mais devagar. O essencial de " + ca.d.app + " é isto: " + f, "Let us go slower. The essence of " + ca.d.app + " is this: " + f, "Vamos más despacio. Lo esencial de " + ca.d.app + " es esto: " + f]]), bt);
+  }
+  function exemploApp(ca) {
+    var cand = proximas(ca, 99).filter(function (i) { return /\d|exemplo|example|ejemplo|por exemplo|ex\./i.test(ca.fs[i]); })[0];
+    if (cand == null) cand = proximas(ca, 1)[0];
+    if (cand == null) return respDoc(ca, tx("Não tenho um exemplo prático a mais sobre isso no que está guardado. Posso abrir o app ou mostrar pontos próximos.", "I have no further practical example on this in what is stored. I can open the app or show nearby points.", "No tengo un ejemplo práctico más sobre esto en lo guardado. Puedo abrir la app o mostrar puntos cercanos."), []);
+    ca.usadas.push(cand);
+    return respDoc(ca, tx("Um exemplo que está no conteúdo: ", "An example from the content: ", "Un ejemplo del contenido: ") + ca.fs[cand], []);
+  }
+  function seguimento(q, qn, ca) { /* pergunta curta com "ele/isso/dele…": usa o assunto de antes */
+    var base = q.replace(PRON, " ").replace(/\s+/g, " ").trim();
+    if (ca) {
+      var qt = toks(base).map(st), sc = ca.fs.map(function (f, i) { var ft = toks(f).map(st), n = 0; qt.forEach(function (t) { if (ft.indexOf(t) >= 0) n++; }); return { i: i, n: n }; }).sort(function (a, b) { return b.n - a.n || a.i - b.i; });
+      var pick = sc.filter(function (x) { return x.n > 0; }).slice(0, 3).map(function (x) { return x.i; }).sort(function (a, b) { return a - b; });
+      eco(q);
+      if (!pick.length) { pick = proximas(ca, 2); if (!pick.length) pick = [0]; return respDoc(ca, tx("Sobre isso, o que tenho de " + ca.d.app + " é: ", "On that, what I have from " + ca.d.app + " is: ", "Sobre eso, lo que tengo de " + ca.d.app + " es: ") + pick.map(function (i) { return ca.fs[i]; }).join(" "), []); }
+      pick.forEach(function (i) { if (ca.usadas.indexOf(i) < 0) ca.usadas.push(i); });
+      return respDoc(ca, pick.map(function (i) { return ca.fs[i]; }).join(" "), []);
+    }
+    var ut = licaoCtx();
+    if (ut) { var novo = (base + " " + ut).trim(); var rs = busca(novo), top = rs[0]; if (top && !fraco(top, novo) && top.d.k === "l") { var e = docDe(top); if (nz(e.t) === nz(ut)) return legado("fale mais", q); var id = W.MSX && MSX.id ? MSX.id(e.t) : null; if (id && MS() && MS().abrirPorId) { eco(q); anota(e.t, KB.grupos[e.g]); MS().abrirPorId(id); return true; } } }
+    eco(q); return esclarece();
+  }
+  function iaLigada() { try { return !!(W.IASOL && IASOL.camada && IASOL.camada() !== "c" && IASOL.config && IASOL.config().ligada); } catch (e) { return false; } }
+  function licaoCtx() { try { return W.SOL && SOL.licaoAtual && SOL.licaoAtual() ? ultimoTema() : ""; } catch (e) { return ""; } }
+  function legado(cmd, q) { try { if (MS() && MS().perguntar) { CTX = null; MS().perguntar(cmd, q); return true; } } catch (e) {} return false; }
+  function esclarece() {
+    CTX = null;
+    return diz(V("esclarece", [["Não sei bem a que você se refere. Me diga o tema, ou escolha um destes:", "I am not sure what you are referring to. Tell me the topic, or pick one of these:", "No sé bien a qué te refieres. Dime el tema, o elige uno de estos:"], ["Sobre qual assunto? Fale o tema com as suas palavras, ou toque em um destes:", "About which subject? Say the topic in your own words, or tap one of these:", "¿Sobre qué tema? Dilo con tus palabras, o toca uno de estos:"]]), null, chipsDe(amostra(3, "")));
   }
   function envia(t) { try { if (MS() && MS().enviar) MS().enviar(t); } catch (e) {} }
   function abreAba(tab) {
