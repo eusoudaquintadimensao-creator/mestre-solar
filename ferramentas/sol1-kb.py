@@ -3,7 +3,7 @@
 Junta, só com conteúdo real:
   1. as 374 lições do app (sol/kb-*.json, gerado por ferramentas/sol-kb.py) — rode sol-kb.py antes;
   2. os apps que estão dentro do Conhecimento Solar: Rede de App Portal Solar (21 apps), Solara GPS: Miami Beach,
-     MIAMI DRIVE SOLARA 2088, Homem Cinza (homemcinza.com), Radar Águia Solar, Águia Primordial English (ia/kb.json),
+     MIAMI DRIVE SOLARA 2088, Homem Cinza (homemcinza.com), Radar Águia Solar, Águia Solar Som, Águia Primordial English (ia/kb.json),
      podcast Sol Nascente (ep. 1–6), memorial Marguerite Porete, Sol 2.0 e o próprio app.
 Fontes dos apps: ferramentas/fontes-sol1/*.txt (texto extraído dos sites publicados; atualize com --baixar)
 e as pastas locais /workspace/... quando existirem (kb.json do English, pages.json do Homem Cinza, KIT-POSTAGEM do podcast).
@@ -17,7 +17,7 @@ def limpa(t):
     t=html.unescape(str(t or ''));t=re.sub(r'<[^>]+>',' ',t);t=re.sub(r'[\u0000-\u0008\u000b-\u001f]',' ',t)
     return re.sub(r'\s+',' ',t).strip()
 SITES={'rede-de-app':'https://rede-de-app.conhecimento-solar.workers.dev/','solara-gps-miami-beach':'https://solara-gps-miami-beach.conhecimento-solar.workers.dev/',
- 'miami-drive-solara-2088':'https://miami-drive-solara-2088.conhecimento-solar.workers.dev/','radar':'https://eusoudaquintadimensao-creator.github.io/radar-aguia-solar/'}
+ 'miami-drive-solara-2088':'https://miami-drive-solara-2088.conhecimento-solar.workers.dev/','radar':'https://eusoudaquintadimensao-creator.github.io/radar-aguia-solar/','aguia-solar-som':'https://aguia-solar-som.mestresolar.workers.dev/'}
 if '--baixar' in sys.argv:
     for k,u in SITES.items():
         s=urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0 sol1-kb'}),timeout=30).read().decode('utf-8','ignore')
@@ -51,6 +51,7 @@ def add(app,t,r,p=(),u='',tab='',lg=None,pri=0):
 U_APP='https://eusoudaquintadimensao-creator.github.io/mestre-solar/'
 U_ENG='https://eusoudaquintadimensao-creator.github.io/aguia-primordial-english/'
 U_RADAR='https://eusoudaquintadimensao-creator.github.io/radar-aguia-solar/'
+U_SOM='https://aguia-solar-som.mestresolar.workers.dev/'
 U_REDE=SITES['rede-de-app'];U_GPS=SITES['solara-gps-miami-beach'];U_MIA=SITES['miami-drive-solara-2088'];U_HC='https://homem-cinza.conhecimento-solar.workers.dev'
 # ---------- 1) resumos curados dos apps (PT/EN/ES), escritos a partir do que cada app mostra ----------
 RES={
@@ -98,11 +99,11 @@ RES={
    'Sol 2.0 es la página de IA offline de la app, en la primera pestaña. Responde con las 374 lecciones, con voz grabada y subtítulos palabra por palabra en portugués, inglés y español, recuerda la conversación y tiene la Constelación del Conocimiento y la Brújula del Sol.')}),
 'sol1':('Sol do app',U_APP,'',
  {'pt':('O Sol da tela principal',['o que voce faz','o que voce sabe fazer','o que o sol faz','seus recursos','o que ha de novo no sol','paleta de comandos','memoria do sol','o que voce lembra de mim','volume da voz','volume da musica'],
-   'Eu sou o Sol da tela principal. Respondo sem internet sobre as lições do Conhecimento Solar e sobre os apps que estão dentro dele: Rede de App, Solara GPS, MIAMI DRIVE SOLARA 2088, Homem Cinza, Radar Águia Solar, Águia Primordial English, o podcast Sol Nascente e o memorial de Marguerite Porete. Lembro como você quer ser chamado, o tom e os temas de que você mais gosta, só no seu aparelho. Pulso com a minha voz, e você ajusta o volume da voz e da música no painel ☰. Segure o Sol para falar comigo.'),
+   'Eu sou o Sol da tela principal. Respondo sem internet sobre as lições do Conhecimento Solar e sobre os apps que estão dentro dele: Rede de App, Solara GPS, MIAMI DRIVE SOLARA 2088, Homem Cinza, Radar Águia Solar, Águia Solar Som, Águia Primordial English, o podcast Sol Nascente e o memorial de Marguerite Porete. Lembro como você quer ser chamado, o tom e os temas de que você mais gosta, só no seu aparelho. Pulso com a minha voz, e você ajusta o volume da voz e da música no painel ☰. Segure o Sol para falar comigo.'),
   'en':('The main-screen Sun',['what can you do','what do you do','your features','command palette','what do you remember about me','voice volume','music volume'],
-   'I am the Sun on the main screen. I answer offline about the Conhecimento Solar lessons and the apps inside it: Rede de App, Solara GPS, MIAMI DRIVE SOLARA 2088, Homem Cinza, Radar Águia Solar, Águia Primordial English, the Sol Nascente podcast and the Marguerite Porete memorial. I remember what you want to be called, your tone and favourite topics, only on your device. I pulse with my voice, and you set voice and music volume in the ☰ panel. Hold the Sun to talk to me.'),
+   'I am the Sun on the main screen. I answer offline about the Conhecimento Solar lessons and the apps inside it: Rede de App, Solara GPS, MIAMI DRIVE SOLARA 2088, Homem Cinza, Radar Águia Solar, Águia Solar Som, Águia Primordial English, the Sol Nascente podcast and the Marguerite Porete memorial. I remember what you want to be called, your tone and favourite topics, only on your device. I pulse with my voice, and you set voice and music volume in the ☰ panel. Hold the Sun to talk to me.'),
   'es':('El Sol de la pantalla principal',['que puedes hacer','que haces','tus funciones','paleta de comandos','que recuerdas de mi','volumen de la voz','volumen de la musica'],
-   'Soy el Sol de la pantalla principal. Respondo sin internet sobre las lecciones de Conhecimento Solar y sobre las apps que tiene dentro: Rede de App, Solara GPS, MIAMI DRIVE SOLARA 2088, Homem Cinza, Radar Águia Solar, Águia Primordial English, el podcast Sol Nascente y el memorial de Marguerite Porete. Recuerdo cómo quieres que te llame, tu tono y tus temas favoritos, solo en tu dispositivo. Ajusta el volumen de la voz y de la música en el panel ☰. Mantén pulsado el Sol para hablarme.')}),
+   'Soy el Sol de la pantalla principal. Respondo sin internet sobre las lecciones de Conhecimento Solar y sobre las apps que tiene dentro: Rede de App, Solara GPS, MIAMI DRIVE SOLARA 2088, Homem Cinza, Radar Águia Solar, Águia Solar Som, Águia Primordial English, el podcast Sol Nascente y el memorial de Marguerite Porete. Recuerdo cómo quieres que te llame, tu tono y tus temas favoritos, solo en tu dispositivo. Ajusta el volumen de la voz y de la música en el panel ☰. Mantén pulsado el Sol para hablarme.')}),
 'share':('Compartilhar',U_APP,'',
  {'pt':('Compartilhar o app',['como compartilho o app','compartilhar o app','mandar o link do app','copiar o link','botao de compartilhar'],
    'Para compartilhar o Conhecimento Solar, toque no sol pulsante no canto direito do topo: abre o compartilhamento do aparelho, para WhatsApp ou onde quiser. Segure o ícone para copiar só o link; aparece o aviso Link copiado.'),
@@ -110,17 +111,24 @@ RES={
    'To share Conhecimento Solar, tap the pulsing sun in the top right corner: it opens your device share menu. Hold the icon to copy only the link.'),
   'es':('Compartir la app',['como comparto la app','compartir la app','copiar el enlace','boton de compartir'],
    'Para compartir Conhecimento Solar, toca el sol pulsante en la esquina superior derecha: abre el menú de compartir del dispositivo. Mantén pulsado el icono para copiar solo el enlace.')}),
+'som':('Águia Solar Som',U_SOM,'#aguia-solar-som',
+ {'pt':('Águia Solar Som',['aguia solar som','app de musica','musicas do suno','suno','sigma cinza','aurora do som','aba aguia solar som','o que e o aguia solar som'],
+   'O Águia Solar Som é o aplicativo de música da mesma família do Conhecimento Solar, com o selo Sigma Cinza · O Original. Tem 1.080 obras compostas no aparelho, as músicas do Suno numeradas na ordem em que entram, e a Aurora, a assistente de música. Você encontra o Águia Solar Som na aba Águia Solar Som.'),
+  'en':('Águia Solar Som',['aguia solar som','music app','suno songs','suno tracks','suno','sigma cinza','aurora music','aguia solar som tab'],
+   'Águia Solar Som is the music app in the same family as Conhecimento Solar, with the Sigma Cinza · O Original mark. It has 1,080 works composed on the device, numbered Suno tracks in the order they arrive, and Aurora, the music assistant. You will find Águia Solar Som in the Águia Solar Som tab.'),
+  'es':('Águia Solar Som',['aguia solar som','app de musica','musicas de suno','suno','sigma cinza','aurora del som','pestana aguia solar som'],
+   'Águia Solar Som es la aplicación de música de la misma familia de Conhecimento Solar, con el sello Sigma Cinza · O Original. Tiene 1.080 obras compuestas en el aparato, las músicas de Suno numeradas en el orden en que entran, y Aurora, la asistente de música. Encuentras Águia Solar Som en la pestaña Águia Solar Som.')}),
 }
 for key,(app,u,tab,L3) in RES.items():
     for lg,(t,p,r) in L3.items(): add(app,t,r,p,u,tab,lg=lg,pri=1)
-# intenções do Sol 2.0 que falam dos apps (radar, english, app, novo, offline, selos, criador, memorial)
+# intenções do Sol 2.0 que falam dos apps (radar, aguia-solar-som, english, app, novo, offline, selos, criador, memorial)
 src=open('ferramentas/sol-kb.py').read();ns={};exec(src[src.index('INT={'):src.index('for lg in')],ns)
-NOMES={'radar-aguia':('Radar Águia Solar',U_RADAR,'#radar'),'aguia-english':('Águia Primordial English',U_ENG,'#aguia-english'),'marguerite-pagina':('Memorial Marguerite Porete',U_APP+'marguerite/',''),
+NOMES={'radar-aguia':('Radar Águia Solar',U_RADAR,'#radar'),'aguia-solar-som':('Águia Solar Som',U_SOM,'#aguia-solar-som'),'aguia-english':('Águia Primordial English',U_ENG,'#aguia-english'),'marguerite-pagina':('Memorial Marguerite Porete',U_APP+'marguerite/',''),
  'app':('Conhecimento Solar',U_APP,''),'novo':('Conhecimento Solar',U_APP,''),'offline':('Conhecimento Solar',U_APP,''),'selos':('Conhecimento Solar',U_APP,''),'criador':('Conhecimento Solar',U_APP,'')}
 for lg,lst in ns['INT'].items():
     for a,p,r in lst:
         if a=='marguerite-pagina': p=list(p)+{'pt':['onde fica o memorial','onde fica o memorial da marguerite','memorial da marguerite porete','onde vejo o memorial'],'en':['where is the memorial','where is the marguerite memorial'],'es':['donde esta el memorial','donde esta el memorial de marguerite']}[lg]
-        if a in NOMES: n,u,tab=NOMES[a];add(n,n if a in('radar-aguia','aguia-english','marguerite-pagina') else 'Conhecimento Solar: '+a,r,p,u,tab,lg=lg,pri=1)
+        if a in NOMES: n,u,tab=NOMES[a];add(n,n if a in('radar-aguia','aguia-solar-som','aguia-english','marguerite-pagina') else 'Conhecimento Solar: '+a,r,p,u,tab,lg=lg,pri=1)
 # ---------- 2) passagens do conteúdo real (PT) ----------
 # Rede de App: os 21 apps
 t=txt('rede-de-app');n=0
@@ -132,7 +140,7 @@ for m in re.finditer(r'(\d\d) (.+?) ((?:[^V]|V(?!aleria))+?) Valeria R\$ (\d+)/m
     desc=resto[len(nm):].strip()
     add('Rede de App Portal Solar','App '+nm,nm+' é o app número '+str(int(num))+' da Rede de App Portal Solar: '+desc+' É grátis; o card mostra que valeria '+preco+' reais por mês.',[nm.lower(),'app '+nm.lower(),'o que e o '+nm.lower(),'o que e '+nm.lower()],U_REDE,'#rede',lg='pt');n+=1
 print('rede: apps',n)
-for chave,app,u,tab in (('rede-de-app','Rede de App Portal Solar',U_REDE,'#rede'),('solara-gps-miami-beach','Solara GPS: Miami Beach',U_GPS,''),('miami-drive-solara-2088','MIAMI DRIVE SOLARA 2088',U_MIA,''),('radar','Radar Águia Solar',U_RADAR,'#radar')):
+for chave,app,u,tab in (('rede-de-app','Rede de App Portal Solar',U_REDE,'#rede'),('solara-gps-miami-beach','Solara GPS: Miami Beach',U_GPS,''),('miami-drive-solara-2088','MIAMI DRIVE SOLARA 2088',U_MIA,''),('radar','Radar Águia Solar',U_RADAR,'#radar'),('aguia-solar-som','Águia Solar Som',U_SOM,'#aguia-solar-som')):
     t=txt(chave)
     if chave=='rede-de-app': t=t[:t.find('Aplicativos Grátis')] if 'Aplicativos Grátis' in t else t
     for k,pd in enumerate(pedacos(t,560,45)): add(app,app+' · '+str(k+1),pd,[],u,tab,lg='pt')
