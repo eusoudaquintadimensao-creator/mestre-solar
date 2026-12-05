@@ -45,7 +45,9 @@
     else if (h >= 12 && h < 18) slot = "tarde";
     else if (h >= 18 && h < 23) slot = "noite";
     else slot = "madrugada_tarde"; // after 23h or before 5
-    return { h: h, slot: slot, dow: d.getDay(), dayKey: d.toISOString().slice(0, 10) };
+    /* dia no fuso do aparelho (toISOString é UTC e virava o dia às 21h no Brasil) */
+    var p2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    return { h: h, slot: slot, dow: d.getDay(), dayKey: d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) };
   }
 
   function daysBetween(a, b) {
@@ -59,6 +61,11 @@
   function cfgObj() {
     try { if (W.SOL && W.SOL.cfg) return W.SOL.cfg() || {}; } catch (e) {}
     try { return JSON.parse(localStorage.getItem("ms-sol-v1") || "{}") || {}; } catch (e) { return {}; }
+  }
+
+  function visitasReais(s) {
+    try { if (W.MSVisitante && W.MSVisitante.visitasAnteriores) return W.MSVisitante.visitasAnteriores(); } catch (e) {}
+    return s.visitas || 0;
   }
 
   function gatherContext(s) {
@@ -83,7 +90,8 @@
       h: np.h,
       dow: np.dow,
       dayKey: np.dayKey,
-      visitas: s.visitas || 0,
+      /* visitas de verdade (não toques no Sol): vem do MSVisitante; sem ele, cai nos toques de antes */
+      visitas: visitasReais(s),
       gapDays: gap,
       streak: streak,
       tapsSession: tapsSession,
@@ -136,6 +144,7 @@
       if (hist[i] === it.id) return "recent";
     }
     var cond = it.condicoes || {};
+    if (cond.visita && ctx.tapsSession >= 1) return "visita-sessao";
     if (cond.visita === "primeira" && ctx.visitas > 0) return "visita";
     if (cond.visita === "2-5" && !(ctx.visitas >= 1 && ctx.visitas <= 4)) return "visita";
     if (cond.visita === "primeira" && ctx.visitas === 0) return null; // allow
@@ -144,6 +153,7 @@
   }
 
   function firstAccessPool(data, ctx) {
+    if (ctx.tapsSession >= 1) return null; /* já houve toque nesta visita: as aberturas de "primeira/2-5 visitas" não voltam */
     var want = ctx.visitas <= 0 ? "primeira" : (ctx.visitas <= 4 ? "2-5" : null);
     if (!want) return null;
     return data.itens.filter(function (it) {
@@ -349,6 +359,8 @@
     _testHard: hardExclude
   };
 
+  /* cada visita nova começa com a sessão zerada (antes os toques e as aberturas já tocadas nunca zeravam) */
+  try { if (W.MSVisitante && W.MSVisitante.inicia().novaVisita) resetSession(); } catch (e) {}
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", ensureDebug);
   else ensureDebug();
   W.addEventListener("pageshow", function () { /* keep session across bfcache */ });
