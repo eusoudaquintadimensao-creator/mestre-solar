@@ -297,6 +297,11 @@
     if (b) { b.click(); return; }
     try { location.hash = tab; W.dispatchEvent(new HashChangeEvent("hashchange")); } catch (e) { location.hash = tab; }
   }
+  function abreFolha(id) {
+    var b = D.querySelector('.abas [data-folha="' + id + '"]');
+    if (b) b.click();
+    else { var f = D.getElementById(id); if (f) f.hidden = false; }
+  }
   /* mostra a resposta na conversa (texto puro) e fala com a voz do app */
   var ULTIMA = null;
   function diz(t, links, botoes, area, recusou) {
@@ -353,7 +358,14 @@
     sol = D.getElementById("sol"); var palco = sol && sol.parentNode; if (!palco || D.getElementById("sol1-viz")) return;
     cv = el("canvas", "sol1-viz"); cv.id = "sol1-viz"; cv.setAttribute("aria-hidden", "true"); palco.insertBefore(cv, sol);
     rotEst = el("span", "sol1-estado"); rotEst.id = "sol1-estado"; rotEst.setAttribute("aria-hidden", "true"); palco.appendChild(rotEst); estado(EST);
-    var bt = el("button", "sol1-bt", "☰"); bt.type = "button"; bt.id = "sol1-bt"; bt.setAttribute("aria-label", tx("Painel do Sol: volume, perfil e comandos", "Sun panel: volume, profile and commands", "Panel del Sol: volumen, perfil y comandos")); bt.title = "Ctrl+K"; bt.addEventListener("click", function () { abrePainel(""); }); palco.appendChild(bt);
+    var bt = el("button", "sol1-bt"); bt.type = "button"; bt.id = "sol1-bt";
+    bt.appendChild(el("span", "sol1-bt-ic", "☰"));
+    bt.appendChild(el("span", "sol1-bt-txt", tx("Menu", "Menu", "Menú")));
+    bt.setAttribute("aria-label", tx("Menu: destaques, temas, volume e comandos", "Menu: featured apps, themes, volume and commands", "Menú: destacados, temas, volumen y comandos"));
+    bt.title = "Ctrl+K";
+    bt.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); abrePainel(""); });
+    var col = D.getElementById("ms-col-esq");
+    if (col) col.appendChild(bt); else palco.appendChild(bt);
     cx = cv.getContext("2d"); tamanho(); W.addEventListener("resize", tamanho);
     if ("ResizeObserver" in W) { var rt = 0; new ResizeObserver(function () { clearTimeout(rt); rt = setTimeout(tamanho, 60); }).observe(sol); } else setInterval(tamanho, 1500);
     if ("IntersectionObserver" in W) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis) laco(); }).observe(sol);
@@ -433,7 +445,7 @@
   var PAINEL = null;
   function comandos() {
     return [
-      ["☀️", tx("Temas", "Themes", "Temas"), function () { envia("temas"); }],
+      ["☀️", tx("Temas", "Themes", "Temas"), function () { abreFolha("f-temas"); }],
       ["🌐", tx("Rede de App Portal Solar", "Portal Solar App Network", "Red de Apps Portal Solar"), function () { abreAba("#rede"); }],
       ["🦅", "Radar Águia Solar", function () { abreAba("#radar"); }],
       ["📖", "Águia Primordial English", function () { abreAba("#aguia-english"); }],
@@ -457,6 +469,18 @@
     PAINEL = el("div", "sol1-painel"); PAINEL.id = "sol1-painel"; PAINEL.hidden = true; PAINEL.setAttribute("role", "dialog"); PAINEL.setAttribute("aria-modal", "true"); PAINEL.setAttribute("aria-label", tx("Painel do Sol", "Sun panel", "Panel del Sol"));
     var cx2 = el("div", "sol1-caixa"); PAINEL.appendChild(cx2);
     var topo = el("div", "sol1-topo"); topo.appendChild(el("h2", null, tx("☀ Painel do Sol", "☀ Sun panel", "☀ Panel del Sol"))); var x = el("button", "sol1-x", "✕"); x.type = "button"; x.setAttribute("aria-label", tx("Fechar", "Close", "Cerrar")); x.addEventListener("click", fechaPainel); topo.appendChild(x); cx2.appendChild(topo);
+    var dest = el("section", "sol1-sec sol1-destaques"); dest.setAttribute("data-sec", "destaques"); dest.setAttribute("aria-labelledby", "sol1-dest-tit");
+    dest.appendChild(el("h3", null, tx("✨ Destaques", "✨ Featured", "✨ Destacados"))).id = "sol1-dest-tit";
+    var hold = el("div", "sol1-dest-lista"); hold.id = "sol1-dest-lista"; dest.appendChild(hold);
+    ["ms-destaque-oraculo", "ms-destaque-lourdes"].forEach(function (id) {
+      var a = D.getElementById(id); if (!a) return;
+      hold.appendChild(a);
+      a.addEventListener("click", function (e) {
+        fechaPainel();
+        if (id === "ms-destaque-oraculo") { e.preventDefault(); e.stopPropagation(); abreFolha("f-oraculo"); }
+      });
+    });
+    cx2.appendChild(dest);
     var bu = el("input", "sol1-campo"); bu.id = "sol1-busca"; bu.type = "search"; bu.maxLength = 120; bu.setAttribute("autocomplete", "off"); bu.placeholder = tx("Buscar comando, lição ou app…", "Search a command, lesson or app…", "Buscar comando, lección o app…"); bu.setAttribute("aria-label", bu.placeholder); cx2.appendChild(bu);
     var atal = el("div", "chips sol1-chips sol1-atalhos"); [["som", tx("🔊 Volume", "🔊 Volume", "🔊 Volumen")], ["perfil", tx("👤 Perfil", "👤 Profile", "👤 Perfil")], ["visual", tx("✨ Visual", "✨ Visuals", "✨ Visual")]].forEach(function (a) { var b = el("button", "chip", a[1]); b.type = "button"; b.addEventListener("click", function () { var s2 = PAINEL.querySelector('[data-sec="' + a[0] + '"]'); if (s2) s2.scrollIntoView({ block: "start", behavior: RM ? "auto" : "smooth" }); }); atal.appendChild(b); }); cx2.appendChild(atal);
     var ul = el("ul", "sol1-lista"); ul.id = "sol1-lista"; ul.setAttribute("role", "listbox"); cx2.appendChild(ul);
@@ -511,7 +535,7 @@
     comandos().forEach(function (c) { if (!qn || nz(c[1]).indexOf(qn) >= 0) itens.push({ ic: c[0], t: c[1], f: c[2] }); });
     if (qn.length >= 3 && KB) { busca(q).slice(0, 6).forEach(function (r) { var d = docDe(r), t = d.t.replace(/ · \d+$/, ""); if (itens.some(function (x) { return x.t === t; })) return; itens.push({ ic: r.d.k === "a" ? "◈" : "✧", t: t, sub: r.d.k === "a" ? d.app : KB.grupos[d.g], f: function () { envia(r.d.k === "a" ? d.t.replace(/ · \d+$/, "") : t); } }); }); }
     if (qn && !itens.length) itens.push({ ic: "➤", t: tx("Perguntar: ", "Ask: ", "Preguntar: ") + q.slice(0, 80), f: function () { envia(q); } });
-    itens.slice(0, 14).forEach(function (it) { var li = el("li"); var b = el("button", "sol1-item"); b.type = "button"; b.appendChild(el("span", "sol1-ic", it.ic)); var tt = el("span", "sol1-t", it.t); b.appendChild(tt); if (it.sub) b.appendChild(el("small", null, it.sub)); b.addEventListener("click", function () { fechaPainel(); it.f(); }); li.appendChild(b); ul.appendChild(li); });
+    itens.slice(0, 14).forEach(function (it) { var li = el("li"); var b = el("button", "sol1-item"); b.type = "button"; b.appendChild(el("span", "sol1-ic", it.ic)); var tt = el("span", "sol1-t", it.t); b.appendChild(tt); if (it.sub) b.appendChild(el("small", null, it.sub)); b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); fechaPainel(); it.f(); }); li.appendChild(b); ul.appendChild(li); });
   }
   D.addEventListener("keydown", function (e) { if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); if (PAINEL && !PAINEL.hidden) fechaPainel(); else abrePainel(""); } });
 
