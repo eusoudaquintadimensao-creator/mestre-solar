@@ -292,7 +292,7 @@
   }
   function envia(t) { try { if (MS() && MS().enviar) MS().enviar(t); } catch (e) {} }
   function abreAba(tab) {
-    var f = { "#rede": "f-rede", "#radar": "f-radar", "#aguia-english": "f-eng", "#podcast": "f-podcast" }[tab];
+    var f = { "#rede": "f-rede", "#radar": "f-radar", "#aguia-english": "f-eng", "#podcast": "f-podcast", "#aguia-solar-som": "f-som", "#oraculo": "f-oraculo" }[tab];
     var b = f && D.querySelector('.abas [data-folha="' + f + '"]');
     if (b) { b.click(); return; }
     try { location.hash = tab; W.dispatchEvent(new HashChangeEvent("hashchange")); } catch (e) { location.hash = tab; }
