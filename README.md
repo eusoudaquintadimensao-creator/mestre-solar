@@ -89,7 +89,7 @@ Arquivos: `sol/index.html`, `sol/sol.js`, `sol/sol.css`, `sol/kb-{pt,en,es}.json
 Atualizar depois de mudar lições: `python3 ferramentas/sol-kb.py` e `/workspace/.ttsenv/bin/python ferramentas/sol-voz.py pt en es` (só grava o que falta).
 
 ### 🕯️ Memorial Marguerite Porete (`marguerite/`)
-Mesmo conteúdo do memorial do Águia Primordial English, com a identidade do Conhecimento Solar (`marg-cs.css`): história em 8 partes com narração PT/EN da Aurora e legenda sincronizada, as palavras dela (manuscrito de Chantilly), memorial das vítimas da Inquisição com faixas publicadas e fontes, vela, reflexão e o livro original (só edições em domínio público). As imagens dela são **representações artísticas** (não existe retrato autêntico) e as fontes dizem que ela enfrentou o fogo com calma e que a multidão chorou, não que sorriu.
+Mesmo conteúdo do memorial do Águia Primordial English, com a identidade do Conhecimento Solar (`marg-cs.css`): história em 8 partes com narração PT/EN da Aurora e legenda sincronizada, as palavras dela (manuscrito de Chantilly), memorial das vítimas da Inquisição com faixas publicadas e fontes, reflexão e o livro original (só edições em domínio público). As imagens dela são **representações artísticas** (não existe retrato autêntico) e as fontes dizem que ela enfrentou o fogo com calma e que a multidão chorou, não que sorriu.
 As 9 lições do tema **Marguerite Porete e a Inquisição** (PT/EN/ES) estão no índice do app (`ferramentas/marguerite-licoes.py`), então o Sol do app e o Sol 2.0 respondem sobre ela.
 
 ### 🦅 Radar Águia Solar (aba no app)

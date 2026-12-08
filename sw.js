@@ -1,5 +1,5 @@
 /* Service worker do Mestre Solar: app offline + conteúdo guardado depois de usado. */
-var VERSAO = "ms-2026-12-08-sem-vela";
+var VERSAO = "ms-2026-12-08-sem-vela-2";
 var OFF = "offline-ms"; /* downloads do "Usar offline" (não apagado na troca de versão) */
 function doOffline(url) { return caches.open(OFF).then(function (c) { return c.match(url.split("#")[0], { ignoreSearch: true }); }).catch(function () { return null; }); }
 var SOL2 = ["./conteudo/sol1/sol1.js", "./conteudo/sol1/sol1.css", "./sol/sol.js", "./sol/sol.css", "./sol/kb-pt.json", "./sol/img/sol-320.webp", "./sol/img/universo-m.webp", "./conteudo/ms-2088.css", "./conteudo/ms-2088.js", "./conteudo/ms-visitante.js"];
