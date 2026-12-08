@@ -6,7 +6,7 @@ function ls(k,v){try{if(v===undefined)return LS.getItem(k);LS.setItem(k,v)}catch
 /* ---------- idioma ---------- */
 var q=new URLSearchParams(location.search),L=q.get('lang')||ls('mp-lang')||(/^en/.test(ls('ms-lang')||'')?'en':0)||((navigator.language||'pt').slice(0,2)==='en'?'en':'pt');
 function setL(l){L=l==='en'?'en':'pt';B.classList.toggle('l-en',L==='en');B.classList.toggle('l-pt',L==='pt');D.documentElement.lang=L==='en'?'en':'pt-BR';
-  $$('.idioma button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===L)});ls('mp-lang',L);parar();atualizaVelas()}
+  $$('.idioma button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===L)});ls('mp-lang',L);parar()}
 $$('.idioma button').forEach(function(b){b.onclick=function(){setL(b.dataset.l)}});
 /* ---------- palavras ---------- */
 $$('.falado').forEach(function(p){var ws=p.textContent.split(/\s+/).filter(Boolean);p.innerHTML=ws.map(function(w,i){return '<span class="w" data-i="'+i+'">'+w.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})+'</span>'}).join(' ')});
@@ -47,8 +47,8 @@ $$('.revela').forEach(function(el){io.observe(el)});
 var nav=$$('.mini a'),secs=nav.map(function(a){return $(a.getAttribute('href'))});
 var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var k=secs.indexOf(e.target);nav.forEach(function(a,j){a.classList.toggle('on',j===k)})}})},{rootMargin:'-45% 0px -50% 0px'});
 secs.forEach(function(s){if(s)io2.observe(s)});
-var himg=$('.heroi-img'),vbg=$('.vigilia-bg'),vig=$('.vigilia'),tk=false;
-function px(){tk=false;var y=scrollY;if(y<innerHeight*1.2)himg.style.transform='translate3d(0,'+(y*.35)+'px,0)';var r=vig.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)vbg.style.transform='translate3d(0,'+((r.top-innerHeight/2)*-.12)+'px,0)'}
+var himg=$('.heroi-img'),tk=false;
+function px(){tk=false;var y=scrollY;if(y<innerHeight*1.2)himg.style.transform='translate3d(0,'+(y*.35)+'px,0)'}
 if(!RM)addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(px)}},{passive:true});
 /* ---------- brasas (canvas leve) ---------- */
 var cv=$('#brasas'),cx=cv.getContext('2d'),P=[],W,H,DPR=Math.min(devicePixelRatio||1,1.5),vivo=true;
@@ -60,13 +60,6 @@ function anima(t){if(!vivo)return;cx.clearRect(0,0,W,H);for(var i=0;i<P.length;i
   cx.beginPath();cx.fillStyle=p.c?'rgba(41,240,255,'+al*.8+')':'rgba(255,'+(140+(p.o*12|0)%70)+',60,'+al+')';cx.shadowBlur=8*DPR;cx.shadowColor=p.c?'#29f0ff':'#ff8a3d';cx.arc(p.x,p.y,p.r,0,7);cx.fill()}requestAnimationFrame(anima)}
 if(N)requestAnimationFrame(anima);
 D.addEventListener('visibilitychange',function(){vivo=!D.hidden;if(vivo&&N)requestAnimationFrame(anima)});
-/* ---------- velas ---------- */
-var FR={pt:['Por Marguerite, que pensou livre.','Por todas as mulheres chamadas de bruxas.','Pelos livros queimados e pelos que ainda serão escritos.','Por quem foi calado por perguntar.','Pela liberdade de consciência, de todos.','Pelos que morreram sem que ninguém soubesse o nome.'],
- en:['For Marguerite, who thought freely.','For every woman called a witch.','For the burned books, and the ones still to be written.','For those silenced for asking.','For freedom of conscience, for everyone.','For those who died with no one knowing their name.']};
-function nv(){return +(ls('mp-velas')||0)}
-function atualizaVelas(){var n=nv();$('#n-velas').textContent=n.toLocaleString(L==='en'?'en':'pt-BR');$$('.contador .pt')[0].textContent=n===1?'vela acesa por você':'velas acesas por você';$$('.contador .en')[0].textContent=n===1?'candle lit by you':'candles lit by you';$('#vela-obj').classList.toggle('acesa',n>0)}
-$('#b-vela').onclick=function(){var n=nv()+1;ls('mp-velas',n);ls('mp-vela-ultima',new Date().toISOString());var v=$('#vela-obj');v.classList.remove('acesa');void v.offsetWidth;v.classList.add('acesa');atualizaVelas();var f=FR[L];$('#frase-vela').textContent=f[(n-1)%f.length];
-  for(var i=0;i<14&&!RM;i++){var p=nova({},false);var r=v.getBoundingClientRect();p.x=(r.left+r.width/2+(Math.random()-.5)*40)*DPR;p.y=(r.top+20)*DPR;p.v*=3;p.a=1;P.push(p)}if(P.length>N+80)P.splice(N,P.length-N-80)};
 $('#b-guardar').onclick=function(){var b=this,ls2=[];ORDEM.forEach(function(id){ls2.push('voz/'+L+'/'+id+'.mp3','voz/'+L+'/'+id+'.json')});ls2.push('livro/le-mirouer-des-simples-ames-chantilly-wikisource.epub');var n=0;
   b.textContent=(L==='en'?'Saving… ':'Guardando… ')+'0/'+ls2.length;
   Promise.all(ls2.map(function(u){return fetch(u).then(function(r){if(r.ok&&'caches' in window)return caches.keys().then(function(k){return caches.open('offline-ms').then(function(c){return c.put(new URL(u,location.href).href,r)})})}).catch(function(){}).then(function(){n++;b.textContent=(L==='en'?'Saving… ':'Guardando… ')+n+'/'+ls2.length})})).then(function(){b.textContent=L==='en'?'✓ Narration saved on this device':'✓ Narração guardada neste aparelho'})};
